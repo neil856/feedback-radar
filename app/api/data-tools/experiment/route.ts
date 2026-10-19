@@ -3,7 +3,7 @@ import { experimentInputSchema } from '@/lib/data-tools/schemas'
 import { DataError } from '@/lib/data-tools/shared'
 import { guard, readJSON, json, errorResponse } from '@/lib/rag/http'
 import { hasGemini } from '@/lib/rag/gemini'
-export const maxDuration = 60
+export const maxDuration = 120
 export async function POST(request: Request) {
   try {
     guard(request, 'experiment')
