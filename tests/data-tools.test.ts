@@ -4,7 +4,7 @@ import { afterEach,test } from 'node:test'
 import { feedback,feedbackExample,type FeedbackInput } from '../lib/data-tools/feedback'
 import { experiment,experimentExample,wilson,fisher,chiSquareTail,binomialP,type ExperimentInput } from '../lib/data-tools/experiment'
 import { catalog,approveMatch,canonicalSize,gtin,nameSimilarity,catalogLeftExample,catalogRightExample,type CatalogInput } from '../lib/data-tools/catalog'
-import { feedbackAI,catalogAI,experimentAI } from '../lib/data-tools/ai'
+import { feedbackAI,catalogAI,experimentAI,compactGenerationSchema } from '../lib/data-tools/ai'
 import { isoDay,readTable } from '../lib/data-tools/shared'
 import { POST as feedbackPOST } from '../app/api/data-tools/feedback/route'
 import { POST as experimentPOST } from '../app/api/data-tools/experiment/route'
@@ -61,3 +61,17 @@ test('AI quota failures are bounded, sanitized and keep local functionality inde
 test('a missing primary model falls back and reports the model actually used',async()=>{process.env.GEMINI_API_KEY='private-key';let calls=0;globalThis.fetch=async()=>++calls===1?new Response('missing',{status:404}):gemini({summary:'Results need careful interpretation.',observations:[{evidenceId:'X1',detail:'Review observed conversion rates.'}],nextSteps:['Inspect uncertainty.']});const data=await experimentAI(eInput());assert.equal(calls,2);assert.ok(data.model)})
 test('per-tool budgets reject the fifth feedback request within an instance window',async()=>{process.env.GEMINI_API_KEY='private-key';mockFeedback();for(let i=0;i<4;i++)assert.equal((await feedbackPOST(request('feedback',fInput(),'https://portfolio.test','same-feedback-caller'))).status,200);assert.equal((await feedbackPOST(request('feedback',fInput(),'https://portfolio.test','same-feedback-caller'))).status,429)})
 test('large AI requests and invalid batch offsets are rejected before generation',async()=>{assert.equal((await feedbackPOST(request('feedback',{...fInput(),offset:-1}))).status,400);const response=await catalogPOST(new Request('https://portfolio.test/api/data-tools/catalog',{method:'POST',headers:{origin:'https://portfolio.test','content-type':'application/json','content-length':'3000000'},body:'{}'}));assert.equal(response.status,413)})
+
+test('feedback uses a compact provider grammar while retaining strict local output validation',async()=>{
+ process.env.GEMINI_API_KEY='private-key'
+ globalThis.fetch=async(_url,init)=>{
+  const body=JSON.parse(String(init?.body)),schema=body.generationConfig.responseJsonSchema,prompt=JSON.parse(body.contents[0].parts[0].text)
+  assert.equal(schema.properties.assignments.maxItems,undefined)
+  assert.ok(schema.properties.assignments.items.properties.themes.items.enum.includes('Delivery'))
+  return gemini({assignments:prompt.reviews.map((row:any)=>({key:row.key,themes:['Other'],sentiment:'unclear',quote:row.text.slice(0,20)}))})
+ }
+ assert.equal((await feedbackAI(fInput(),0)).reviewed,5)
+ assert.deepEqual(compactGenerationSchema({type:'string',maxLength:3}),{type:'string'})
+ globalThis.fetch=async()=>gemini({assignments:[{key:'R1',themes:['InventedTheme'],sentiment:'unclear',quote:'The interface'}]})
+ await assert.rejects(()=>feedbackAI(fInput(),0),/unreadable/)
+})
