@@ -1,0 +1,14 @@
+.ds-panel{min-width:0;border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.ds-label{font-family:var(--font-jetbrains),monospace;font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted-foreground)}
+.ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--border);border-radius:5px;padding:.65rem .9rem;font-size:.8rem;transition:background .2s,border-color .2s}
+.ds-button:hover:not(:disabled){border-color:var(--lime);background:var(--secondary)}
+.ds-button:disabled{opacity:.4;cursor:not-allowed}
+.ds-primary{background:var(--lime);color:var(--primary-foreground);border-color:var(--lime)}
+.ds-primary:hover:not(:disabled){background:var(--foreground)}
+.ds-input{min-width:0;width:100%;border:1px solid var(--border);border-radius:5px;background:var(--background);padding:.65rem .75rem;color:var(--foreground);font-size:.85rem}
+.ds-table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}
+.ds-table th{font-weight:400;color:var(--muted-foreground);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.ds-table th,.ds-table td{padding:.85rem 1rem;border-bottom:1px solid var(--border);vertical-align:top}
+.ds-table td{overflow-wrap:anywhere;max-width:420px;min-width:90px}
+.ds-guide ol{list-style:decimal;padding-left:1.2rem;margin-top:1rem;display:grid;gap:.65rem;font-size:.85rem;line-height:1.7;color:var(--muted-foreground)}
+.ds-scroll{overflow:auto;max-height:560px}
