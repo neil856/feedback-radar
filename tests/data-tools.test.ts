@@ -4,6 +4,7 @@ import { afterEach,test } from 'node:test'
 import { feedback,feedbackExample,type FeedbackInput } from '../lib/data-tools/feedback'
 import { experiment,experimentExample,wilson,fisher,chiSquareTail,binomialP,type ExperimentInput } from '../lib/data-tools/experiment'
 import { catalog,approveMatch,canonicalSize,gtin,nameSimilarity,catalogLeftExample,catalogRightExample,type CatalogInput } from '../lib/data-tools/catalog'
+import { detectiveModels } from '../lib/detective/narrative'
 import { feedbackAI,catalogAI,experimentAI,compactGenerationSchema } from '../lib/data-tools/ai'
 import { isoDay,readTable } from '../lib/data-tools/shared'
 import { POST as feedbackPOST } from '../app/api/data-tools/feedback/route'
@@ -74,4 +75,14 @@ test('feedback uses a compact provider grammar while retaining strict local outp
  assert.deepEqual(compactGenerationSchema({type:'string',maxLength:3}),{type:'string'})
  globalThis.fetch=async()=>gemini({assignments:[{key:'R1',themes:['InventedTheme'],sentiment:'unclear',quote:'The interface'}]})
  await assert.rejects(()=>feedbackAI(fInput(),0),/unreadable/)
+})
+
+test('feedback starts with the shared model that passed live batch verification',async()=>{
+ process.env.GEMINI_API_KEY='private-key'
+ globalThis.fetch=async(url,init)=>{
+  assert.ok(String(url).includes('/'+detectiveModels().fallbackModel+':generateContent'))
+  const prompt=JSON.parse(JSON.parse(String(init?.body)).contents[0].parts[0].text)
+  return gemini({assignments:prompt.reviews.map((row:any)=>({key:row.key,themes:['Other'],sentiment:'unclear',quote:row.text.slice(0,20)}))})
+ }
+ assert.equal((await feedbackAI(fInput(),0)).model,detectiveModels().fallbackModel)
 })
