@@ -1,16 +1,10 @@
 import { z } from 'zod'
-import { generateJSON, RagError } from '../rag/gemini'
+import { compactGenerationSchema, generateJSON, RagError } from '../rag/gemini'
 import { detectiveModels } from '../detective/narrative'
 import { feedback, themes, type FeedbackInput } from './feedback'
 import { experiment, type ExperimentInput } from './experiment'
 import { catalog, type CatalogInput } from './catalog'
-// Deeply bounded nested output grammars can be rejected by Gemini's decoder.
-// Keep the generation grammar small; all size/enum/reference checks still run in Zod.
-export function compactGenerationSchema(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(compactGenerationSchema)
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).filter(([key]) => !['$schema','minItems','maxItems','minLength','maxLength'].includes(key)).map(([key,item]) => [key,compactGenerationSchema(item)]))
-  return value
-}
+export { compactGenerationSchema } from '../rag/gemini'
 async function generate<T>(prompt: unknown, system: string, schema: z.ZodType<T>, signal?: AbortSignal, compact = false, preferShared = false) {
   const config = detectiveModels(), models = [...new Set(preferShared ? [config.fallbackModel, config.model] : [config.model, config.fallbackModel])]
   for (let i = 0; i < models.length; i++) {
