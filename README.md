@@ -2,7 +2,7 @@
 
 Upload real reviews or support tickets, inspect themes and low-rating patterns, review Gemini suggestions and export labelled feedback.
 
-**[Live demo](https://feedback-radar.vercel.app)** · [Portfolio case study](https://palashverma.tech/projects/feedback-radar) · [All projects](https://palashverma.tech)
+**[Live demo](https://feedback-radar-sigma.vercel.app)** · [Portfolio case study](https://palashverma.tech/projects/feedback-radar) · [All projects](https://palashverma.tech)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-API-8E75B2?logo=googlegemini&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-lime.svg)
 

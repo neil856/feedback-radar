@@ -42,7 +42,7 @@
     "type": "git",
     "url": "https://github.com/neil856/feedback-radar"
   },
-  "homepage": "https://feedback-radar.vercel.app",
+  "homepage": "https://feedback-radar-sigma.vercel.app",
   "engines": {
     "node": ">=24"
   }
